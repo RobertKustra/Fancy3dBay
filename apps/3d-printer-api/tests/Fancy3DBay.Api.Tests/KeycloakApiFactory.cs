@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using DotNet.Testcontainers.Configurations;
 using Microsoft.AspNetCore.Hosting;
 using Testcontainers.Keycloak;
 
@@ -15,7 +16,10 @@ public sealed class KeycloakApiFactory : ApiFactory
     public const string ClientWithoutAudience = "fancy3dbay-noaud";
 
     private readonly KeycloakContainer _keycloak = new KeycloakBuilder("quay.io/keycloak/keycloak:26.4")
-        .WithResourceMapping(TestRealm(), "/opt/keycloak/data/import/fancy3dbay-realm.json")
+        .WithResourceMapping(
+            TestRealm(),
+            new FilePath("/opt/keycloak/data/import/fancy3dbay-realm.json"),
+            UnixFileModes.UserRead | UnixFileModes.UserWrite | UnixFileModes.GroupRead | UnixFileModes.OtherRead)
         .WithCommand("--import-realm")
         .Build();
 
