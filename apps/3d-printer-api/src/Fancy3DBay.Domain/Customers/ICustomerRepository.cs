@@ -8,5 +8,7 @@ public interface ICustomerRepository
 
     Task<IReadOnlyList<Customer>> ListAsync(CustomerStatus? status, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Customer>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+
     Task AddAsync(Customer customer, CancellationToken cancellationToken);
 }
