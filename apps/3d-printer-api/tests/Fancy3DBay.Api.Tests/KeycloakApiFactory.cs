@@ -11,13 +11,16 @@ public sealed class KeycloakApiFactory : ApiFactory
     public const string Password = "Passw0rd!";
     public const string OperatorUser = "olga.operator@fancy3dbay.test";
     public const string CustomerUser = "anna.customer@fancy3dbay.test";
+    public const string SecondCustomerUser = "bob.customer@fancy3dbay.test";
     public const string WebClient = "fancy3dbay-web";
     public const string ClientWithoutAudience = "fancy3dbay-noaud";
 
+#pragma warning disable CS0618 // The replacement overloads need path types that Testcontainers does not expose for this use.
     private readonly KeycloakContainer _keycloak = new KeycloakBuilder("quay.io/keycloak/keycloak:26.4")
         .WithResourceMapping(WriteTestRealm(), "/opt/keycloak/data/import/")
         .WithCommand("--import-realm")
         .Build();
+#pragma warning restore CS0618
 
     private string RealmUrl => $"{_keycloak.GetBaseAddress().TrimEnd('/')}/realms/fancy3dbay";
 
@@ -82,7 +85,8 @@ public sealed class KeycloakApiFactory : ApiFactory
 
         realm["users"] = new JsonArray(
             User(OperatorUser, "Olga", "Operator", realmRoles: ["operator"]),
-            User(CustomerUser, "Anna", "Customer", realmRoles: []));
+            User(CustomerUser, "Anna", "Customer", realmRoles: []),
+            User(SecondCustomerUser, "Bob", "Customer", realmRoles: []));
 
         var directory = Directory.CreateTempSubdirectory("fancy3dbay-realm-");
         File.WriteAllText(Path.Combine(directory.FullName, "fancy3dbay-realm.json"), realm.ToJsonString());

@@ -80,7 +80,8 @@ public class KeycloakAuthenticationTests(KeycloakApiFactory factory) : IClassFix
     [Fact]
     public async Task Operator_approves_a_registration_end_to_end()
     {
-        using var customer = factory.CreateClientWithToken(await factory.GetAccessTokenAsync(KeycloakApiFactory.CustomerUser));
+        // Own user: approval changes state that the first-login test expects to find pending.
+        using var customer = factory.CreateClientWithToken(await factory.GetAccessTokenAsync(KeycloakApiFactory.SecondCustomerUser));
         using var op = factory.CreateClientWithToken(await factory.GetAccessTokenAsync(KeycloakApiFactory.OperatorUser));
         var registered = await (await customer.PutAsync("/api/customers/me", null, Ct)).ReadAsAsync<CustomerDto>(Ct);
 
