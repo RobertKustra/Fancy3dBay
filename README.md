@@ -11,7 +11,7 @@ Printers are not integrated yet: the operator prints manually and updates the jo
 | API: domain, use cases, PostgreSQL persistence, model storage, REST endpoints | Done |
 | API: container images (api and migrations), CI | Done |
 | Authentication with Keycloak (realm file, role mapping, audience check) | Done |
-| Web UI (login, upload, job lists, operator queue) | Placeholder page only |
+| Web UI (login, upload, job lists, operator queue, customer approvals) | Done, not yet tested in a browser against the full stack |
 | Kubernetes deployment (Helm charts, Flux, Keycloak, PostgreSQL) | Planned |
 
 ## Architecture
@@ -155,6 +155,48 @@ sequenceDiagram
 
 `customers` and `print_jobs` use PostgreSQL's `xmin` as a concurrency token. If two requests change the same row, the second fails with `409 Conflict` instead of overwriting the first.
 
+### Web app
+
+A single-page app that talks only to the API and to Keycloak.
+
+| Route | Who | What |
+| --- | --- | --- |
+| `/` | signed-in user | Redirects operators to the queue and everyone else to their models |
+| `/jobs` | customer | Account status, upload form (approved customers only), own models with status and rejection reason, download |
+| `/operator/queue` | operator | Open jobs: download, accept, reject with a reason, mark printed |
+| `/operator/customers` | operator | Pending registrations: approve or reject |
+
+Signed-out visitors see a sign-in prompt. Operator pages show a warning to customers. This only hides what the user cannot use; the API enforces access.
+
+```text
+src/
+├── auth/         # OIDC settings, route guards, role reading from the token
+├── api/          # OpenAPI document, generated types, client, query hooks
+├── pages/        # one component per route
+├── components/   # layout, upload form, dialogs
+└── test/         # mocked sign-in state, mock API server, fixtures
+```
+
+- **Sign-in:** authorization code flow with PKCE through `react-oidc-context`. The access token is renewed in the background and sent as a `Bearer` header.
+- **Data:** TanStack Query caches responses. The queue and registrations refresh every 30 seconds and after every action.
+- **Runtime settings:** `OIDC_AUTHORITY` and `OIDC_CLIENT_ID` are read from `/config.js`, so the build contains no environment-specific values.
+- **Downloads:** models need the bearer token, so the app fetches the file and saves it, instead of linking to it.
+
+#### API client
+
+The web app calls the API through types generated from the API's OpenAPI document, so a changed endpoint or DTO fails the TypeScript build instead of the browser.
+
+```mermaid
+flowchart LR
+    api[API endpoints and DTOs] -->|make api-openapi| doc[openapi.json]
+    doc -->|make web-api-client| types[schema.d.ts]
+    types --> client[openapi-fetch client]
+```
+
+Both files are committed in `apps/3d-printer-web/src/api`. An API test compares the live document with `openapi.json` and fails when they differ, so a forgotten regeneration is caught in CI. After changing endpoints or DTOs run `make api-client` and commit the result.
+
+`openapi-typescript` needs TypeScript 5, while the app uses TypeScript 7. The generator therefore runs through `npx` with its own TypeScript instead of being a project dependency, so generating needs network access.
+
 ## Repository layout
 
 ```text
@@ -175,7 +217,7 @@ sequenceDiagram
 │   │   ├── Dockerfile                       # targets: migrations, runtime
 │   │   └── Fancy3DBay.slnx
 │   └── 3d-printer-web/
-│       ├── src/
+│       ├── src/                             # see "Web app"
 │       ├── nginx/                           # server config, runtime config.js
 │       └── Dockerfile
 ├── identity/
@@ -194,8 +236,8 @@ Kubernetes manifests are not kept here. Helm charts, environment values and Flux
 | Data access | EF Core 10, Npgsql, snake_case naming, Code First migrations |
 | Database | PostgreSQL |
 | Identity | Keycloak (OIDC), JWT bearer in the API |
-| Web | React, TypeScript, Vite, served by unprivileged nginx |
-| Tests | xUnit v3, Testcontainers, NetArchTest, Vitest |
+| Web | React, TypeScript, Vite, MUI, React Router, TanStack Query, `react-oidc-context`, `openapi-fetch`; served by unprivileged nginx |
+| Tests | xUnit v3, Testcontainers, NetArchTest, Vitest, Testing Library, MSW |
 | Delivery | Docker, GitHub Actions, GHCR, Kubernetes with Flux |
 
 EF Core is pinned to 10.0.x. EF Core 11 targets .NET 11 and does not run on .NET 10.
@@ -251,8 +293,9 @@ The web image renders `/config.js` at container start, so one image works in eve
 .NET and Node are not required on the host. The `Makefile` runs all tooling in containers; only Docker is needed.
 
 ```bash
-make api-test             # build with warnings as errors, run all API tests
+make api-test             # build with warnaserror, run all API tests
 make web-test             # install, lint, build and test the web app
+make api-client           # regenerate openapi.json and the web API types after API changes
 make api-image            # build the API image
 make api-migrations-image # build the migration image
 make web-image            # build the web image
@@ -297,7 +340,6 @@ All images run as a non-root user. The workflows in `.github/workflows` build an
 
 ## Roadmap
 
-1. Web UI: login, upload, job lists, operator queue and customer approvals, with a TypeScript client generated from the OpenAPI document.
-2. Kubernetes deployment: Helm charts, migration Job ordering, Keycloak and PostgreSQL, Flux wiring, ingress body-size limit.
-3. End-to-end test on Minikube.
-4. Later: S3-compatible storage, printer integration (Moonraker, OctoPrint), live status updates.
+1. Kubernetes deployment: Helm charts, migration Job ordering, Keycloak and PostgreSQL, Flux wiring, ingress body-size limit.
+2. End-to-end test on Minikube (browser test of sign-in, upload and the operator flow).
+3. Later: S3-compatible storage, printer integration (Moonraker, OctoPrint), live status updates.
