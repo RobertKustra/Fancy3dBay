@@ -52,3 +52,17 @@ jobs:
           push: ${{ github.event_name == 'push' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      - id: meta-migrations
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/3d-printer-api-migrations
+          tags: |
+            type=ref,event=branch
+            type=sha
+      - uses: docker/build-push-action@v6
+        with:
+          context: apps/3d-printer-api
+          target: migrations
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta-migrations.outputs.tags }}
+          labels: ${{ steps.meta-migrations.outputs.labels }}
