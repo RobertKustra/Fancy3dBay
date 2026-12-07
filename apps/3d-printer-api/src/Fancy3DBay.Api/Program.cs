@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Fancy3DBay.Api;
 using Fancy3DBay.Api.Endpoints;
@@ -36,7 +37,20 @@ builder.Services
         options.MapInboundClaims = false;
         options.TokenValidationParameters.RoleClaimType = "role";
 
-        // Without an audience mapper in the identity provider tokens carry no usable audience.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                if (context.Principal?.Identity is ClaimsIdentity identity)
+                {
+                    KeycloakRoleClaims.AddRealmRoles(identity);
+                }
+
+                return Task.CompletedTask;
+            },
+        };
+
+        // An empty audience turns the check off, for identity providers without an audience mapper.
         if (config["Auth:Audience"] is { Length: > 0 } audience)
         {
             options.Audience = audience;
