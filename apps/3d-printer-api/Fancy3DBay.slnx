@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Fancy3DBay.Api/Fancy3DBay.Api.csproj" />
+    <Project Path="src/Fancy3DBay.Application/Fancy3DBay.Application.csproj" />
+    <Project Path="src/Fancy3DBay.Domain/Fancy3DBay.Domain.csproj" />
+    <Project Path="src/Fancy3DBay.Infrastructure/Fancy3DBay.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Fancy3DBay.Api.Tests/Fancy3DBay.Api.Tests.csproj" />
+    <Project Path="tests/Fancy3DBay.ArchitectureTests/Fancy3DBay.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,4 @@
+window.__APP_CONFIG__ = {
+  oidcAuthority: "${OIDC_AUTHORITY}",
+  oidcClientId: "${OIDC_CLIENT_ID}",
+}
