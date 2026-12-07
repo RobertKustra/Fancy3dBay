@@ -1,8 +1,5 @@
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
-using DotNet.Testcontainers.Builders;
-using DotNet.Testcontainers.Configurations;
-using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Hosting;
 using Testcontainers.Keycloak;
 
@@ -18,10 +15,7 @@ public sealed class KeycloakApiFactory : ApiFactory
     public const string ClientWithoutAudience = "fancy3dbay-noaud";
 
     private readonly KeycloakContainer _keycloak = new KeycloakBuilder("quay.io/keycloak/keycloak:26.4")
-        .WithResourceMapping(
-            TestRealm(),
-            new FilePath("/opt/keycloak/data/import/fancy3dbay-realm.json"),
-            UnixFileModes.UserRead | UnixFileModes.UserWrite | UnixFileModes.GroupRead | UnixFileModes.OtherRead)
+        .WithResourceMapping(WriteTestRealm(), "/opt/keycloak/data/import/")
         .WithCommand("--import-realm")
         .Build();
 
@@ -71,7 +65,7 @@ public sealed class KeycloakApiFactory : ApiFactory
     }
 
     /// <summary>The shipped realm plus what only tests need: password logins, users, and a client whose tokens lack the API audience.</summary>
-    private static byte[] TestRealm()
+    private static string WriteTestRealm()
     {
         var realm = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fancy3dbay-realm.json")))!.AsObject();
 
@@ -90,7 +84,10 @@ public sealed class KeycloakApiFactory : ApiFactory
             User(OperatorUser, "Olga", "Operator", realmRoles: ["operator"]),
             User(CustomerUser, "Anna", "Customer", realmRoles: []));
 
-        return System.Text.Encoding.UTF8.GetBytes(realm.ToJsonString());
+        var path = Path.Combine(Directory.CreateTempSubdirectory("fancy3dbay-realm-").FullName, "fancy3dbay-realm.json");
+        File.WriteAllText(path, realm.ToJsonString());
+
+        return path;
     }
 
     private static JsonObject User(string email, string firstName, string lastName, string[] realmRoles) => new()
