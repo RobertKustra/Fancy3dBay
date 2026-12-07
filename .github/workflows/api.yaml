@@ -3,10 +3,10 @@ name: api
 on:
   pull_request:
     branches: [development, main]
-    paths: ['apps/3d-printer-api/**', 'identity/**', '.github/workflows/api.yaml']
+    paths: ['apps/3d-printer-api/**', 'apps/3d-printer-web/src/api/openapi.json', 'identity/**', '.github/workflows/api.yaml']
   push:
     branches: [development, main]
-    paths: ['apps/3d-printer-api/**', 'identity/**', '.github/workflows/api.yaml']
+    paths: ['apps/3d-printer-api/**', 'apps/3d-printer-web/src/api/openapi.json', 'identity/**', '.github/workflows/api.yaml']
 
 permissions:
   contents: read
