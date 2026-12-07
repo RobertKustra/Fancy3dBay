@@ -65,7 +65,7 @@ public sealed class KeycloakApiFactory : ApiFactory
     }
 
     /// <summary>The shipped realm plus what only tests need: password logins, users, and a client whose tokens lack the API audience.</summary>
-    private static string WriteTestRealm()
+    private static DirectoryInfo WriteTestRealm()
     {
         var realm = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fancy3dbay-realm.json")))!.AsObject();
 
@@ -84,10 +84,10 @@ public sealed class KeycloakApiFactory : ApiFactory
             User(OperatorUser, "Olga", "Operator", realmRoles: ["operator"]),
             User(CustomerUser, "Anna", "Customer", realmRoles: []));
 
-        var path = Path.Combine(Directory.CreateTempSubdirectory("fancy3dbay-realm-").FullName, "fancy3dbay-realm.json");
-        File.WriteAllText(path, realm.ToJsonString());
+        var directory = Directory.CreateTempSubdirectory("fancy3dbay-realm-");
+        File.WriteAllText(Path.Combine(directory.FullName, "fancy3dbay-realm.json"), realm.ToJsonString());
 
-        return path;
+        return directory;
     }
 
     private static JsonObject User(string email, string firstName, string lastName, string[] realmRoles) => new()
