@@ -25,6 +25,7 @@ internal static class PrintJobEndpoints
             })
             // Bearer tokens are not sent by browsers on their own, so there is no cross-site request to guard against.
             .DisableAntiforgery()
+            .Produces<PrintJobDto>(StatusCodes.Status201Created)
             .WithMetadata(new RequestSizeLimitAttribute(maxModelBytes + FormOverheadBytes))
             .WithMetadata(new RequestFormLimitsAttribute { MultipartBodyLengthLimit = maxModelBytes + FormOverheadBytes });
 
@@ -36,7 +37,7 @@ internal static class PrintJobEndpoints
         {
             var download = await service.OpenModelAsync(id, ct);
             return Results.File(download.Content, download.ContentType, download.FileName);
-        });
+        }).Produces(StatusCodes.Status200OK, contentType: "application/octet-stream");
 
         group.MapPost("/{id:guid}/accept", (Guid id, PrintJobService service, CancellationToken ct) =>
             service.AcceptAsync(id, ct));

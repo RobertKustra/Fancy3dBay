@@ -7,7 +7,7 @@ DOCKER_SOCK       ?= /var/run/docker.sock
 TESTCONTAINERS_FLAGS := --group-add $(shell stat -c %g $(DOCKER_SOCK)) -v $(DOCKER_SOCK):/var/run/docker.sock \
 	--add-host host.docker.internal:host-gateway -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal
 
-.PHONY: api-test web-test api-image api-migrations-image web-image keycloak-dev
+.PHONY: api-test api-openapi web-test api-image api-migrations-image web-image keycloak-dev
 
 # Tools run in containers so no local .NET or Node install is needed.
 api-test:
