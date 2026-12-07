@@ -18,7 +18,7 @@ public sealed class KeycloakApiFactory : ApiFactory
     private readonly KeycloakContainer _keycloak = new KeycloakBuilder("quay.io/keycloak/keycloak:26.4")
         .WithResourceMapping(
             TestRealm(),
-            new FilePath("/opt/keycloak/data/import/fancy3dbay-realm.json"),
+            "/opt/keycloak/data/import/fancy3dbay-realm.json",
             UnixFileModes.UserRead | UnixFileModes.UserWrite | UnixFileModes.GroupRead | UnixFileModes.OtherRead)
         .WithCommand("--import-realm")
         .Build();
