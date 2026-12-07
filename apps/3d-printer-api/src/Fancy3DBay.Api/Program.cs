@@ -33,7 +33,14 @@ builder.Services
     .AddJwtBearer(options =>
     {
         options.Authority = Required("Auth:Authority");
-        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        options.RequireHttpsMetadata = config.GetValue<bool?>("Auth:RequireHttpsMetadata") ?? !builder.Environment.IsDevelopment();
+
+        // In the cluster the public issuer URL is not resolvable, so discovery goes through the service address.
+        if (config["Auth:MetadataAddress"] is { Length: > 0 } metadataAddress)
+        {
+            options.MetadataAddress = metadataAddress;
+        }
+
         options.MapInboundClaims = false;
         options.TokenValidationParameters.RoleClaimType = "role";
 
