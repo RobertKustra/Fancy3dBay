@@ -127,10 +127,6 @@ Models live on a volume mounted at `Storage__RootPath`. Moving to S3-compatible 
 
 A single volume with `ReadWriteOnce` limits the API to one replica. That is acceptable for the first version.
 
-### Concurrency
-
-`customers` and `print_jobs` use PostgreSQL's `xmin` as a concurrency token. If two requests change the same row, the second fails with `409 Conflict` instead of overwriting the first.
-
 ### Identity and access
 
 Keycloak is the identity provider. The API trusts only tokens that Keycloak signed, so it needs no user database of its own.
