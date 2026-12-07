@@ -10,7 +10,7 @@ Printers are not integrated yet: the operator prints manually and updates the jo
 | --- | --- |
 | API: domain, use cases, PostgreSQL persistence, model storage, REST endpoints | Done |
 | API: container images (api and migrations), CI | Done |
-| Authentication with Keycloak (realm, role mapping, audience) | Planned |
+| Authentication with Keycloak (realm file, role mapping, audience check) | Done |
 | Web UI (login, upload, job lists, operator queue) | Placeholder page only |
 | Kubernetes deployment (Helm charts, Flux, Keycloak, PostgreSQL) | Planned |
 
@@ -131,6 +131,34 @@ A single volume with `ReadWriteOnce` limits the API to one replica. That is acce
 
 `customers` and `print_jobs` use PostgreSQL's `xmin` as a concurrency token. If two requests change the same row, the second fails with `409 Conflict` instead of overwriting the first.
 
+### Identity and access
+
+Keycloak is the identity provider. The API trusts only tokens that Keycloak signed, so it needs no user database of its own.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (SPA)
+    participant K as Keycloak
+    participant A as API
+
+    B->>K: sign in or register (authorization code + PKCE)
+    K-->>B: access token (audience fancy3dbay-api, realm roles)
+    B->>A: PUT /api/customers/me (Bearer token)
+    A->>A: validate signature, issuer, audience
+    A-->>B: customer, status Pending
+```
+
+- **Realm:** [identity/fancy3dbay-realm.json](identity/fancy3dbay-realm.json) defines the `fancy3dbay` realm: self-registration with the email as username, a public `fancy3dbay-web` client with PKCE, the realm role `operator` and an audience mapper that adds `fancy3dbay-api` to access tokens. It contains no users.
+- **Customers:** anyone can register. A new customer is `Pending` in the API until an operator approves them, so a registered user can sign in but cannot upload.
+- **Operators:** create the user in the Keycloak admin console and assign the `operator` realm role.
+- **Role mapping:** Keycloak sends roles in the nested `realm_access.roles` claim. The API turns them into flat `role` claims when a token is validated.
+- **Audience:** the API rejects tokens that were not issued for `fancy3dbay-api`.
+- **Production values:** the redirect URIs in the realm file point to `http://localhost:5173`. Add the real host before deploying, and configure SMTP and email verification (`verifyEmail` is off).
+
+### Concurrency
+
+`customers` and `print_jobs` use PostgreSQL's `xmin` as a concurrency token. If two requests change the same row, the second fails with `409 Conflict` instead of overwriting the first.
+
 ## Repository layout
 
 ```text
@@ -154,6 +182,8 @@ A single volume with `ReadWriteOnce` limits the API to one replica. That is acce
 │       ├── src/
 │       ├── nginx/                           # server config, runtime config.js
 │       └── Dockerfile
+├── identity/
+│   └── fancy3dbay-realm.json                # Keycloak realm, imported on start
 ├── .github/workflows/                       # api.yaml, web.yaml (path filtered)
 └── Makefile
 ```
@@ -205,7 +235,7 @@ The API reads settings from environment variables (use `__` for nested keys).
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `ConnectionStrings__DefaultConnection` | yes | PostgreSQL connection string |
+| `ConnectionStrings__DefaultConnection` | yes | , default `fancy3dbay-api`; set it empty to skip the check
 | `Auth__Authority` | yes | OIDC issuer URL (the Keycloak realm) |
 | `Auth__Audience` | no | Expected token audience; when unset the audience is not validated |
 | `Storage__RootPath` | no | Directory for model files, default `/data/models` |
@@ -230,9 +260,10 @@ make web-test             # install, lint, build and test the web app
 make api-image            # build the API image
 make api-migrations-image # build the migration image
 make web-image            # build the web image
+make keycloak-dev         # run Keycloak with the shipped realm on http://localhost:8081 (admin/admin)
 ```
 
-`make api-test` starts PostgreSQL containers through the host Docker socket (Testcontainers).
+`make api-test` starts PostgreSQL and Keycloak containers through the host Docker socket (Testcontainers). The Keycloak tests import the shipped realm, sign in real users and check signature, audience and role mapping, so the first run pulls the Keycloak image.
 
 With a local .NET 10 SDK the usual commands work from `apps/3d-printer-api`:
 
@@ -270,8 +301,7 @@ All images run as a non-root user. The workflows in `.github/workflows` build an
 
 ## Roadmap
 
-1. Keycloak realm, role mapping (`realm_access.roles` to the `operator` role) and token audience.
-2. Web UI: login, upload, job lists, operator queue and customer approvals, with a TypeScript client generated from the OpenAPI document.
-3. Kubernetes deployment: Helm charts, migration Job ordering, Keycloak and PostgreSQL, Flux wiring, ingress body-size limit.
-4. End-to-end test on Minikube.
-5. Later: S3-compatible storage, printer integration (Moonraker, OctoPrint), live status updates.
+1. Web UI: login, upload, job lists, operator queue and customer approvals, with a TypeScript client generated from the OpenAPI document.
+2. Kubernetes deployment: Helm charts, migration Job ordering, Keycloak and PostgreSQL, Flux wiring, ingress body-size limit.
+3. End-to-end test on Minikube.
+4. Later: S3-compatible storage, printer integration (Moonraker, OctoPrint), live status updates.
