@@ -1,4 +1,6 @@
-export function formatBytes(bytes: number): string {
+// The API documents 64-bit integers as number or string.
+export function formatBytes(size: number | string): string {
+  const bytes = Number(size)
   if (bytes < 1024) {
     return `${bytes} B`
   }

@@ -41,7 +41,7 @@ export function CustomersPage() {
                 <TableCell>{customer.email}</TableCell>
                 <TableCell>{formatDate(customer.registeredAt)}</TableCell>
                 <TableCell align="right">
-                  <Stack direction="row" spacing={1} justifyContent="flex-end">
+                  <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
                     <Button size="small" onClick={() => decision.mutate({ id: customer.id, decision: 'approve' })}>
                       Approve
                     </Button>

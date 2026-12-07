@@ -50,7 +50,7 @@ export function QueuePage() {
                 <TableCell>
                   {job.title}
                   {job.notes && (
-                    <Typography variant="caption" display="block" color="text.secondary">
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                       {job.notes}
                     </Typography>
                   )}
@@ -63,7 +63,7 @@ export function QueuePage() {
                   <StatusChip status={job.status} />
                 </TableCell>
                 <TableCell align="right">
-                  <Stack direction="row" spacing={1} justifyContent="flex-end">
+                  <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
                     <Button size="small" onClick={() => download.mutate({ id: job.id, fileName: job.fileName })}>
                       Download
                     </Button>

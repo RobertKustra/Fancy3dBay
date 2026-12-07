@@ -9,7 +9,8 @@ export default defineConfig({
     proxy: { '/api': 'http://localhost:8080' },
   },
   test: {
-    environment: 'jsdom',
+    // happy-dom ships a FormData and File that its own fetch serializes; jsdom's do not mix with Node's fetch.
+    environment: 'happy-dom',
     setupFiles: ['./src/test/setup.ts'],
   },
 })

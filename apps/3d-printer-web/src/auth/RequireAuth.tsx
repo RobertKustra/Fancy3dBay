@@ -22,7 +22,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (auth.error) {
     return (
-      <Stack spacing={2} alignItems="flex-start">
+      <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
         <Alert severity="error">Sign-in failed: {auth.error.message}</Alert>
         <Button variant="contained" onClick={() => void auth.signinRedirect()}>
           Try again
@@ -33,7 +33,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (!auth.isAuthenticated) {
     return (
-      <Stack spacing={2} alignItems="flex-start">
+      <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
         <Typography variant="h4">Welcome to Fancy3DBay</Typography>
         <Typography>Sign in or create an account to send 3D models for printing.</Typography>
         <Button variant="contained" onClick={() => void auth.signinRedirect()}>
