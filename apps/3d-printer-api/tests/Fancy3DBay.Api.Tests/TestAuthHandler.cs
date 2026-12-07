@@ -12,7 +12,7 @@ internal sealed class TestAuthHandler(
     ILoggerFactory logger,
     UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
-    public const string Scheme = "Test";
+    public const string SchemeName = "Test";
     public const string SubjectHeader = "X-Test-Sub";
     public const string OperatorHeader = "X-Test-Operator";
 
@@ -29,7 +29,7 @@ internal sealed class TestAuthHandler(
             claims.Add(new Claim("role", "operator"));
         }
 
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme, "name", "role"));
-        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme)));
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, SchemeName, "name", "role"));
+        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName)));
     }
 }
