@@ -13,7 +13,7 @@ using Testcontainers.PostgreSql;
 namespace Fancy3DBay.Api.Tests;
 
 /// <summary>Runs the real API against a real PostgreSQL and a temporary model directory.</summary>
-public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const long MaxModelBytes = 1024 * 1024;
 
@@ -25,7 +25,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
     private readonly string _storageRoot = Path.Combine(Path.GetTempPath(), $"fancy3dbay-api-{Guid.NewGuid():N}");
 
-    public async ValueTask InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
 
@@ -65,6 +65,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
         builder.UseSetting("Storage:RootPath", _storageRoot);
         builder.UseSetting("Upload:MaxSizeBytes", MaxModelBytes.ToString());
+
+        ConfigureAuthentication(builder);
+    }
+
+    /// <summary>Default: header-driven fake sign-in, so no identity provider is needed.</summary>
+    protected virtual void ConfigureAuthentication(IWebHostBuilder builder)
+    {
         builder.UseSetting("Auth:Authority", "https://idp.invalid/realms/test");
 
         builder.ConfigureTestServices(services => services
