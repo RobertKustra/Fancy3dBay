@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Fancy3DBay.Application\Fancy3DBay.Application.csproj" />
+    <InternalsVisibleTo Include="Fancy3DBay.Infrastructure.Tests" />
   </ItemGroup>
 
   <ItemGroup>
