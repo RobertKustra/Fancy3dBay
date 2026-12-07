@@ -18,6 +18,11 @@ web-test:
 	docker run --rm $(USER_FLAGS) -v "$(CURDIR)/apps/3d-printer-web:/work" -w /work $(NODE_IMAGE) \
 		sh -c 'npm ci && npm run lint && npm run build && npm test'
 
+# Rewrites the OpenAPI document the web app generates its client from; rerun after changing API endpoints or DTOs.
+api-openapi:
+	docker run --rm $(USER_FLAGS) $(TESTCONTAINERS_FLAGS) -e DOTNET_NOLOGO=1 -e UPDATE_OPENAPI=1 -v "$(CURDIR):/work" -w /work/apps/3d-printer-api $(DOTNET_IMAGE) \
+		sh -c 'dotnet build Fancy3DBay.slnx -warnaserror && dotnet test --solution Fancy3DBay.slnx --no-build --filter-class Fancy3DBay.Api.Tests.OpenApiContractTests'
+
 api-image:
 	docker build -t fancy3dbay-api:dev apps/3d-printer-api
 
