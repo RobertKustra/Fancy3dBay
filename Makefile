@@ -11,7 +11,7 @@ TESTCONTAINERS_FLAGS := --group-add $(shell stat -c %g $(DOCKER_SOCK)) -v $(DOCK
 
 # Tools run in containers so no local .NET or Node install is needed.
 api-test:
-	docker run --rm $(USER_FLAGS) $(TESTCONTAINERS_FLAGS) -e DOTNET_NOLOGO=1 -v "$(CURDIR)/apps/3d-printer-api:/work" -w /work $(DOTNET_IMAGE) \
+	docker run --rm $(USER_FLAGS) $(TESTCONTAINERS_FLAGS) -e DOTNET_NOLOGO=1 -v "$(CURDIR):/work" -w /work/apps/3d-printer-api $(DOTNET_IMAGE) \
 		sh -c 'dotnet build Fancy3DBay.slnx -warnaserror && dotnet test --solution Fancy3DBay.slnx --no-build'
 
 web-test:
