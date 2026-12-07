@@ -23,6 +23,13 @@ api-openapi:
 	docker run --rm $(USER_FLAGS) $(TESTCONTAINERS_FLAGS) -e DOTNET_NOLOGO=1 -e UPDATE_OPENAPI=1 -v "$(CURDIR):/work" -w /work/apps/3d-printer-api $(DOTNET_IMAGE) \
 		sh -c 'dotnet build Fancy3DBay.slnx -warnaserror && dotnet test --project tests/Fancy3DBay.Api.Tests --no-build --filter-class Fancy3DBay.Api.Tests.OpenApiContractTests'
 
+# Regenerates the TypeScript API types from the OpenAPI document (uses TypeScript 5 in an isolated npx run).
+web-api-client:
+	docker run --rm $(USER_FLAGS) -v "$(CURDIR)/apps/3d-printer-web:/work" -w /work $(NODE_IMAGE) npm run generate:api
+
+# Run after changing API endpoints or DTOs, then commit the changed files under apps/3d-printer-web/src/api.
+api-client: api-openapi web-api-client
+
 api-image:
 	docker build -t fancy3dbay-api:dev apps/3d-printer-api
 
