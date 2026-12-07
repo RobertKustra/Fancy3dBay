@@ -7,7 +7,7 @@ DOCKER_SOCK       ?= /var/run/docker.sock
 TESTCONTAINERS_FLAGS := --group-add $(shell stat -c %g $(DOCKER_SOCK)) -v $(DOCKER_SOCK):/var/run/docker.sock \
 	--add-host host.docker.internal:host-gateway -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal
 
-.PHONY: api-test api-openapi web-api-client api-client web-test api-image api-migrations-image web-image keycloak-dev
+.PHONY: api-test api-openapi web-api-client api-client web-test api-image api-migrations-image web-image keycloak-image keycloak-dev
 
 # Tools run in containers so no local .NET or Node install is needed.
 api-test:
@@ -38,6 +38,10 @@ api-migrations-image:
 
 web-image:
 	docker build -t fancy3dbay-web:dev apps/3d-printer-web
+
+# Keycloak with the realm baked in; environment values come from variables at run time.
+keycloak-image:
+	docker build -t fancy3dbay-keycloak:dev identity
 
 # Local Keycloak with the shipped realm on http://localhost:8081 (admin/admin); data is lost on exit.
 keycloak-dev:
