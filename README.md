@@ -12,7 +12,10 @@ Printers are not integrated yet: the operator prints manually and updates the jo
 | API: container images (api and migrations), CI | Done |
 | Authentication with Keycloak (realm file, role mapping, audience check) | Done |
 | Web UI (login, upload, job lists, operator queue, customer approvals) | Done, not yet tested in a browser against the full stack |
-| Kubernetes deployment (Helm charts, Flux, Keycloak, PostgreSQL) | Planned |
+| Keycloak image with the realm baked in (`identity/Dockerfile`), CI | Done |
+| Helm charts `sandbox-fancy3dbay-api` (with migration Job and model volume), `-web` and `-keycloak` in `sandbox-helm-charts` | Written, `helm lint` passes, not yet deployed |
+| Environment values and Flux wiring (`sandbox-env-values`, `sandbox-cluster-config`), PostgreSQL, ingress | Not started |
+| End-to-end check in a browser and on Minikube | Not started |
 
 ## Architecture
 
@@ -335,11 +338,38 @@ docker run --rm \
 | `3d-printer-api` | `apps/3d-printer-api/Dockerfile` (default target) | 8080 |
 | `3d-printer-api-migrations` | same Dockerfile, `--target migrations` | none; runs once and exits |
 | `3d-printer-web` | `apps/3d-printer-web/Dockerfile` | 8080 (`/healthz`) |
+| `keycloak` | `identity/Dockerfile` (Keycloak with the realm file) | 8080 |
 
 All images run as a non-root user. The workflows in `.github/workflows` build and test on pull requests to `development` and `main`, and publish images to GHCR on pushes to those branches. Each workflow only runs when its own application changes.
 
 ## Roadmap
 
-1. Kubernetes deployment: Helm charts, migration Job ordering, Keycloak and PostgreSQL, Flux wiring, ingress body-size limit.
-2. End-to-end test on Minikube (browser test of sign-in, upload and the operator flow).
-3. Later: S3-compatible storage, printer integration (Moonraker, OctoPrint), live status updates.
+### 1. Kubernetes deployment (in progress)
+
+Done: the three Helm charts in `sandbox-helm-charts`.
+
+Still to do:
+
+- **Environment values** in `sandbox-env-values`: base and `dev` values for the API, web app and Keycloak charts (image tags, public URLs, database secret names).
+- **PostgreSQL** in `sandbox-cluster-config`: every namespace (dev, test, perf, prod) gets its own database or schema, for both the API and Keycloak. Only `dev` is created for now. The charts expect the operator-generated secret with `host`, `port`, `dbname`, `user` and `password`.
+- **Flux wiring** in `sandbox-cluster-config`: HelmReleases for the three charts, ordered as PostgreSQL ready, then migration Job, then API; namespace, health checks, GHCR pull secret and image automation like the existing apps.
+- **Ingress** (Traefik): one host with `/` to the web app and `/api` to the API, a separate host for Keycloak, TLS through cert-manager, and a request body limit that allows model uploads (default 100 MB).
+- **Keycloak for dev:** set the public hostname and the web URL so the realm's redirect URIs match the dev host (the realm file only lists `http://localhost:5173`), create the first operator user, and configure SMTP before turning on email verification.
+- **API behind http Keycloak:** the API requires an https metadata address outside Development. Either serve Keycloak over https through the ingress or add a setting to relax this for in-cluster addresses.
+- **Documentation:** add the new apps to `sandbox-documentation`.
+- **Validation** on Minikube in the temporary namespace, then clean up.
+
+### 2. End-to-end test
+
+The web UI has never been run in a browser against real Keycloak and the API. Cover sign-in, registration, operator approval, upload, download and the status changes with a browser test (Playwright), first locally and then on Minikube.
+
+### 3. Known limits
+
+- The model volume is `ReadWriteOnce`, so the API runs as a single replica.
+- The migration image is built for `linux-x64`; an arm64 cluster needs a build argument change.
+- Keycloak runs as one instance with its own database; no high availability.
+
+### 4. Later
+
+- S3-compatible storage behind `IFileStorage` (Garage, SeaweedFS or a cloud service).
+- Printer integration (Moonraker, OctoPrint) and live status updates.
