@@ -1,26 +1,13 @@
-import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useAuth } from 'react-oidc-context'
-import { createApiClient, type ApiClient } from './client'
-
-const ApiContext = createContext<ApiClient | null>(null)
+import { ApiContext } from './apiContext'
+import { createApiClient } from './client'
 
 export function ApiProvider({ children }: { children: ReactNode }) {
-  const auth = useAuth()
+  const token = useAuth().user?.access_token
 
-  // Assigned during render so requests fired by child effects already see the current token.
-  const token = useRef<string | undefined>(undefined)
-  token.current = auth.user?.access_token
-
-  const client = useMemo(() => createApiClient(() => token.current), [])
+  // A renewed token yields a new client; queries pick it up on their next run.
+  const client = useMemo(() => createApiClient(() => token), [token])
 
   return <ApiContext value={client}>{children}</ApiContext>
-}
-
-export function useApi(): ApiClient {
-  const client = useContext(ApiContext)
-  if (!client) {
-    throw new Error('useApi must be used inside ApiProvider')
-  }
-
-  return client
 }

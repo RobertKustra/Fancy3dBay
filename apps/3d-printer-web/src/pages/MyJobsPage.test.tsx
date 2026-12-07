@@ -76,7 +76,7 @@ describe('MyJobsPage', () => {
     expect(await screen.findByText('Dragon', { selector: 'td' })).toBeDefined()
     expect(received?.get('title')).toBe('Dragon')
     expect(received?.get('notes')).toBe('PLA please')
-    expect((received?.get('file') as File).name).toBe('dragon.stl')
+    expect(received?.get('file')).toHaveProperty('name', 'dragon.stl')
   })
 
   it('shows the reason when the API refuses the upload', async () => {

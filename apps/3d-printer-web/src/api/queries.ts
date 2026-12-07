@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useApi } from './ApiProvider'
+import { useApi } from './apiContext'
 import { unwrap } from './client'
 import type { components } from './schema'
 
