@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Fancy3DBay.Api.Tests/Fancy3DBay.Api.Tests.csproj" />
     <Project Path="tests/Fancy3DBay.ArchitectureTests/Fancy3DBay.ArchitectureTests.csproj" />
+    <Project Path="tests/Fancy3DBay.Domain.Tests/Fancy3DBay.Domain.Tests.csproj" />
   </Folder>
 </Solution>
