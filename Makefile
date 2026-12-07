@@ -21,7 +21,7 @@ web-test:
 # Rewrites the OpenAPI document the web app generates its client from; rerun after changing API endpoints or DTOs.
 api-openapi:
 	docker run --rm $(USER_FLAGS) $(TESTCONTAINERS_FLAGS) -e DOTNET_NOLOGO=1 -e UPDATE_OPENAPI=1 -v "$(CURDIR):/work" -w /work/apps/3d-printer-api $(DOTNET_IMAGE) \
-		sh -c 'dotnet build Fancy3DBay.slnx -warnaserror && dotnet test --solution Fancy3DBay.slnx --no-build --filter-class Fancy3DBay.Api.Tests.OpenApiContractTests'
+		sh -c 'dotnet build Fancy3DBay.slnx -warnaserror && dotnet test --project tests/Fancy3DBay.Api.Tests --no-build --filter-class Fancy3DBay.Api.Tests.OpenApiContractTests'
 
 api-image:
 	docker build -t fancy3dbay-api:dev apps/3d-printer-api
