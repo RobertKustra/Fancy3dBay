@@ -10,10 +10,6 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
   </ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="Fancy3DBay.Api.Tests" />
-  </ItemGroup>
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
