@@ -149,7 +149,7 @@ sequenceDiagram
 
 - **Realm:** [identity/fancy3dbay-realm.json](identity/fancy3dbay-realm.json) defines the `fancy3dbay` realm: self-registration with the email as username, a public `fancy3dbay-web` client with PKCE, the realm role `operator` and an audience mapper that adds `fancy3dbay-api` to access tokens. It contains no users.
 - **Customers:** anyone can register. A new customer is `Pending` in the API until an operator approves them, so a registered user can sign in but cannot upload.
-- **Operators:** create the user in the Keycloak admin console and assign the `operator` realm role.
+- **Operators:** the realm file creates one operator, `OPERATOR_EMAIL` (default `operator@fancy3dbay.local`) with the password from `OPERATOR_PASSWORD`, when the realm is first imported. The user must change the password at the first login. Keycloak does not re-import an existing realm, so later starts leave the user alone. If `OPERATOR_PASSWORD` is not set, the operator has no usable password; set it before the first start. Further operators are created in the Keycloak admin console with the `operator` realm role. `make keycloak-dev` sets the password to `operator`.
 - **Role mapping:** Keycloak sends roles in the nested `realm_access.roles` claim. The API turns them into flat `role` claims when a token is validated.
 - **Audience:** the API rejects tokens that were not issued for `fancy3dbay-api`.
 - **Production values:** the redirect URIs in the realm file point to `http://localhost:5173`. Add the real host before deploying, and configure SMTP and email verification (`verifyEmail` is off).
@@ -373,3 +373,4 @@ The web UI has never been run in a browser against real Keycloak and the API. Co
 
 - S3-compatible storage behind `IFileStorage` (Garage, SeaweedFS or a cloud service).
 - Printer integration (Moonraker, OctoPrint) and live status updates.
+- Creating users from inside the app, so operators need not use the Keycloak console. Prefer a port and a Keycloak Admin API adapter in the existing API (a service account client with `manage-users`) over a separate service; split it out only if identity management has to scale or be isolated.
