@@ -9,6 +9,7 @@ using Fancy3DBay.Application.PrintJobs;
 using Fancy3DBay.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
@@ -75,7 +76,22 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+{
+    // Gives Swagger UI an Authorize button; the token is pasted from a Keycloak login.
+    document.Components ??= new OpenApiComponents();
+    document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+    document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+    };
+    document.Security ??= [];
+    document.Security.Add(new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("Bearer", document)] = [] });
+
+    return Task.CompletedTask;
+}));
 
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
@@ -89,9 +105,15 @@ app.UseAuthorization();
 app.MapHealthChecks("/health/live", new() { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
 
-if (app.Environment.IsDevelopment())
+// The OpenAPI document and Swagger UI are off in production; dev and test environments switch them on with ApiDocs:Enabled.
+if (config.GetValue<bool?>("ApiDocs:Enabled") ?? app.Environment.IsDevelopment())
 {
     app.MapOpenApi("/api/openapi/{documentName}.json").AllowAnonymous();
+    app.UseSwaggerUI(options =>
+    {
+        options.RoutePrefix = "api/swagger";
+        options.SwaggerEndpoint("/api/openapi/v1.json", "v1");
+    });
 }
 
 var api = app.MapGroup("/api");
