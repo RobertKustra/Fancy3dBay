@@ -105,18 +105,14 @@ builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tag
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
-app.UseAuthentication();
-app.UseAuthorization();
-
-// Probes hit the pod directly, so they stay outside the /api prefix routed by the ingress.
-app.MapHealthChecks("/health/live", new() { Predicate = _ => false }).AllowAnonymous();
-app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
-
 // The OpenAPI document and Swagger UI are off in production; dev and test environments switch them on with ApiDocs:Enabled.
-if (config.GetValue<bool?>("ApiDocs:Enabled") ?? app.Environment.IsDevelopment())
+var apiDocsEnabled = config.GetValue<bool?>("ApiDocs:Enabled") ?? app.Environment.IsDevelopment();
+
+app.UseExceptionHandler();
+
+// Swagger UI is static files, so it must come before the fallback policy that would answer 401.
+if (apiDocsEnabled)
 {
-    app.MapOpenApi("/api/openapi/{documentName}.json").AllowAnonymous();
     app.UseSwaggerUI(options =>
     {
         options.RoutePrefix = "api/swagger";
@@ -125,6 +121,18 @@ if (config.GetValue<bool?>("ApiDocs:Enabled") ?? app.Environment.IsDevelopment()
         options.OAuthUsePkce();
         options.OAuthScopes("openid");
     });
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Probes hit the pod directly, so they stay outside the /api prefix routed by the ingress.
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
+
+if (apiDocsEnabled)
+{
+    app.MapOpenApi("/api/openapi/{documentName}.json").AllowAnonymous();
 }
 
 var api = app.MapGroup("/api");

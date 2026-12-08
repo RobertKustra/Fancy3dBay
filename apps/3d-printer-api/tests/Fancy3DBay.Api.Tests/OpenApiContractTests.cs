@@ -42,6 +42,15 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
         Assert.Equal("https://idp.invalid/realms/test/protocol/openid-connect/token", (string?)flow["tokenUrl"]);
     }
 
+    [Fact]
+    public async Task Swagger_ui_is_served_without_signing_in()
+    {
+        using var client = factory.CreateClient();
+        var response = await client.GetAsync("/api/swagger/index.html", TestContext.Current.CancellationToken);
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+    }
+
     // The server URL is the test host and the security scheme holds the identity provider address; neither belongs in the web client.
     private static string Normalize(string json)
     {
