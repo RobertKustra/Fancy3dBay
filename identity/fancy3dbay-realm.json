@@ -20,6 +20,24 @@
       }
     ]
   },
+  "users": [
+    {
+      "username": "${OPERATOR_EMAIL:operator@fancy3dbay.local}",
+      "email": "${OPERATOR_EMAIL:operator@fancy3dbay.local}",
+      "firstName": "Operator",
+      "lastName": "Fancy3DBay",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["operator"],
+      "requiredActions": ["UPDATE_PASSWORD"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${OPERATOR_PASSWORD}"
+        }
+      ]
+    }
+  ],
   "clients": [
     {
       "clientId": "fancy3dbay-web",
