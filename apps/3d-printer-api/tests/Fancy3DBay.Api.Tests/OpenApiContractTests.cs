@@ -31,11 +31,24 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
         Assert.True(committed == current, "The API changed. Run `make api-openapi` and commit apps/3d-printer-web/src/api/openapi.json.");
     }
 
-    // The server URL is the test host, which differs per run.
+    [Fact]
+    public async Task Document_offers_the_identity_provider_login_to_swagger_ui()
+    {
+        using var client = factory.CreateClient();
+        var json = await client.GetStringAsync("/api/openapi/v1.json", TestContext.Current.CancellationToken);
+
+        var flow = JsonNode.Parse(json)!["components"]!["securitySchemes"]!["keycloak"]!["flows"]!["authorizationCode"]!;
+        Assert.Equal("https://idp.invalid/realms/test/protocol/openid-connect/auth", (string?)flow["authorizationUrl"]);
+        Assert.Equal("https://idp.invalid/realms/test/protocol/openid-connect/token", (string?)flow["tokenUrl"]);
+    }
+
+    // The server URL is the test host and the security scheme holds the identity provider address; neither belongs in the web client.
     private static string Normalize(string json)
     {
         var document = JsonNode.Parse(json)!.AsObject();
         document.Remove("servers");
+        document.Remove("security");
+        document["components"]?.AsObject().Remove("securitySchemes");
 
         return document.ToJsonString(Indented).ReplaceLineEndings("\n") + "\n";
     }

@@ -78,17 +78,25 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
 {
-    // Gives Swagger UI an Authorize button; the token is pasted from a Keycloak login.
+    // Lets Swagger UI sign in through Keycloak; the browser reaches Keycloak at the issuer address.
+    var openIdConnect = $"{Required("Auth:Authority").TrimEnd('/')}/protocol/openid-connect";
     document.Components ??= new OpenApiComponents();
     document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-    document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+    document.Components.SecuritySchemes["keycloak"] = new OpenApiSecurityScheme
     {
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
+        Type = SecuritySchemeType.OAuth2,
+        Flows = new OpenApiOAuthFlows
+        {
+            AuthorizationCode = new OpenApiOAuthFlow
+            {
+                AuthorizationUrl = new Uri($"{openIdConnect}/auth"),
+                TokenUrl = new Uri($"{openIdConnect}/token"),
+                Scopes = new Dictionary<string, string> { ["openid"] = "OpenID Connect" },
+            },
+        },
     };
     document.Security ??= [];
-    document.Security.Add(new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("Bearer", document)] = [] });
+    document.Security.Add(new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("keycloak", document)] = ["openid"] });
 
     return Task.CompletedTask;
 }));
@@ -113,6 +121,9 @@ if (config.GetValue<bool?>("ApiDocs:Enabled") ?? app.Environment.IsDevelopment()
     {
         options.RoutePrefix = "api/swagger";
         options.SwaggerEndpoint("/api/openapi/v1.json", "v1");
+        options.OAuthClientId("fancy3dbay-web");
+        options.OAuthUsePkce();
+        options.OAuthScopes("openid");
     });
 }
 
