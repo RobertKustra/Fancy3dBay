@@ -266,7 +266,7 @@ All routes need a signed-in user except the health probes. Operator routes retur
 
 Errors are returned as problem details: `400` invalid request, `403` forbidden, `404` not found, `409` conflict or invalid transition, `413` file too large.
 
-In Development the OpenAPI document is served at `/api/openapi/v1.json`.
+In Development, and wherever `ApiDocs__Enabled=true` is set (the dev cluster), the OpenAPI document is served at `/api/openapi/v1.json` and Swagger UI at `/api/swagger`. Production leaves both off. In Swagger UI, press Authorize and paste an access token (without the `Bearer` prefix) to call protected endpoints.
 
 Uploads accept `.stl`, `.obj` and `.3mf`. The content type is derived from the extension, and the first bytes of the file must match the format. The default size limit is 100 MB.
 
