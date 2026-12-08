@@ -33,7 +33,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "${OPERATOR_PASSWORD}"
+          "value": "${OPERATOR_PASSWORD:}"
         }
       ]
     }
