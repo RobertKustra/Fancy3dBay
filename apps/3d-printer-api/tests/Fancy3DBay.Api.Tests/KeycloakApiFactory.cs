@@ -9,7 +9,9 @@ namespace Fancy3DBay.Api.Tests;
 public sealed class KeycloakApiFactory : ApiFactory
 {
     public const string Password = "Passw0rd!";
-    public const string OperatorUser = "olga.operator@fancy3dbay.test";
+
+    // Created by the shipped realm itself, from OPERATOR_PASSWORD at import time.
+    public const string OperatorUser = "operator@fancy3dbay.local";
     public const string CustomerUser = "anna.customer@fancy3dbay.test";
     public const string SecondCustomerUser = "bob.customer@fancy3dbay.test";
     public const string WebClient = "fancy3dbay-web";
@@ -17,6 +19,7 @@ public sealed class KeycloakApiFactory : ApiFactory
 
 #pragma warning disable CS0618 // The replacement overloads need path types that Testcontainers does not expose for this use.
     private readonly KeycloakContainer _keycloak = new KeycloakBuilder("quay.io/keycloak/keycloak:26.4")
+        .WithEnvironment("OPERATOR_PASSWORD", Password)
         .WithResourceMapping(WriteTestRealm(), "/opt/keycloak/data/import/")
         .WithCommand("--import-realm")
         .Build();
@@ -83,10 +86,11 @@ public sealed class KeycloakApiFactory : ApiFactory
         withoutAudience["protocolMappers"] = new JsonArray();
         clients.Add(withoutAudience);
 
-        realm["users"] = new JsonArray(
-            User(OperatorUser, "Olga", "Operator", realmRoles: ["operator"]),
-            User(CustomerUser, "Anna", "Customer", realmRoles: []),
-            User(SecondCustomerUser, "Bob", "Customer", realmRoles: []));
+        // Password logins cannot complete while the shipped operator must still change its initial password.
+        var users = realm["users"]!.AsArray();
+        users[0]!["requiredActions"] = new JsonArray();
+        users.Add(User(CustomerUser, "Anna", "Customer", realmRoles: []));
+        users.Add(User(SecondCustomerUser, "Bob", "Customer", realmRoles: []));
 
         var directory = Directory.CreateTempSubdirectory("fancy3dbay-realm-");
         File.WriteAllText(Path.Combine(directory.FullName, "fancy3dbay-realm.json"), realm.ToJsonString());

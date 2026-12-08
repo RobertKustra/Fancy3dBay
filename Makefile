@@ -44,8 +44,10 @@ keycloak-image:
 	docker build -t fancy3dbay-keycloak:dev identity
 
 # Local Keycloak with the shipped realm on http://localhost:8081 (admin/admin); data is lost on exit.
+# The imported operator is operator@fancy3dbay.local / operator and must change the password on first login.
 keycloak-dev:
 	docker run --rm --name fancy3dbay-keycloak -p 8081:8080 \
 		-e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+		-e OPERATOR_PASSWORD=operator \
 		-v "$(CURDIR)/identity:/opt/keycloak/data/import:ro" \
 		quay.io/keycloak/keycloak:26.4 start-dev --import-realm
