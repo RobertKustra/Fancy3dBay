@@ -23,8 +23,13 @@ async function waitForApp(page: Page, baseURL: string) {
   await page.waitForURL((url) => url.origin === new URL(baseURL).origin)
 }
 
+// The app redirects to Keycloak from script, which aborts the initial page load.
+async function openLogin(page: Page) {
+  await page.goto('/', { waitUntil: 'commit' })
+}
+
 export async function register(page: Page, baseURL: string, { email, password }: Credentials) {
-  await page.goto('/')
+  await openLogin(page)
   await page.getByRole('link', { name: 'Register' }).click()
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('First name').fill('E2E')
@@ -36,7 +41,7 @@ export async function register(page: Page, baseURL: string, { email, password }:
 }
 
 export async function signIn(page: Page, baseURL: string, { email, password }: Credentials) {
-  await page.goto('/')
+  await openLogin(page)
   await page.getByLabel(/email|username/i).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Sign In' }).click()
