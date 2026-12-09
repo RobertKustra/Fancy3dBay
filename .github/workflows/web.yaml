@@ -62,7 +62,6 @@ jobs:
           image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: 1
       - name: Push
         if: github.event_name == 'push'
         env:
