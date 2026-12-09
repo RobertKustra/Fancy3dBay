@@ -4,10 +4,8 @@ ARG KEYCLOAK_VERSION=26.4
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder
 # Build-time options must match the run-time ones for `start --optimized`.
-# One instance only, so local caches replace the clustered ones (no JGroups discovery, no stale members after restarts).
 ENV KC_DB=postgres \
-    KC_HEALTH_ENABLED=true \
-    KC_CACHE=local
+    KC_HEALTH_ENABLED=true
 COPY fancy3dbay-realm.json /opt/keycloak/data/import/fancy3dbay-realm.json
 RUN /opt/keycloak/bin/kc.sh build
 
