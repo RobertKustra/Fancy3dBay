@@ -1,0 +1,32 @@
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: /apps/3d-printer-api
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns: ['*']
+    # Majors follow the .NET version (EF Core 11 targets net11), so they are upgraded by hand.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: npm
+    directory: /apps/3d-printer-web
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directories: [/apps/3d-printer-api, /apps/3d-printer-web, /identity]
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
