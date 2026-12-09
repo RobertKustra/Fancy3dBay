@@ -9,6 +9,11 @@ RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
 
+# The base image lags behind Alpine security fixes.
+USER root
+RUN apk upgrade --no-cache
+USER nginx
+
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY nginx/config.js.template /etc/nginx/config.js.template
 COPY --chmod=755 nginx/40-render-config.sh /docker-entrypoint.d/40-render-config.sh

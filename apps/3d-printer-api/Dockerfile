@@ -22,12 +22,14 @@ RUN dotnet publish src/Fancy3DBay.Api/Fancy3DBay.Api.csproj -c Release --no-rest
 # Applies pending migrations and exits; build with `--target migrations` and run as a Job before the api rolls out.
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS migrations
 WORKDIR /app
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 COPY --from=bundle /out/efbundle .
 USER $APP_UID
 ENTRYPOINT ["/bin/sh", "-c", "exec ./efbundle --connection \"$ConnectionStrings__DefaultConnection\""]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 COPY --from=publish /app .
 
 USER $APP_UID

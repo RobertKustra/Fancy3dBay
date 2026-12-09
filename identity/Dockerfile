@@ -10,6 +10,10 @@ COPY fancy3dbay-realm.json /opt/keycloak/data/import/fancy3dbay-realm.json
 RUN /opt/keycloak/bin/kc.sh build
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION}
+# The base image lags behind Red Hat security fixes.
+USER root
+RUN microdnf update -y --nodocs && microdnf clean all
+USER 1000
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 
 EXPOSE 8080 9000
