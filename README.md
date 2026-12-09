@@ -342,6 +342,13 @@ docker run --rm \
 
 All images run as a non-root user. The workflows in `.github/workflows` build and test on pull requests to `development` and `main`, and publish images to GHCR on pushes to those branches. Each workflow only runs when its own application changes.
 
+### Quality and security checks
+
+- **Coverage:** the API job prints a merged line and branch coverage summary (ReportGenerator, from the Cobertura files of the test projects) in the job summary; the web job prints the Vitest V8 summary. There is no minimum yet; set one after a few runs.
+- **Static analysis:** the .NET build runs the recommended Roslyn analyzers (`AnalysisLevel`, settings in `apps/3d-printer-api/.editorconfig`) with warnings as errors; the web job runs `oxlint`.
+- **Vulnerable dependencies:** in CI a NuGet Audit advisory fails the build (locally it stays a warning), and `npm audit --audit-level=high` fails the web job. Dependabot opens weekly update PRs for NuGet, npm, Docker and GitHub Actions; NuGet major versions are upgraded by hand.
+- **Images:** Trivy scans every image for fixable HIGH and CRITICAL findings before it is pushed. The scan only reports for now, because the current base images have open findings; add `exit-code: 1` to the Trivy steps once they are clean.
+
 ## Roadmap
 
 ### 1. Kubernetes deployment (in progress)
