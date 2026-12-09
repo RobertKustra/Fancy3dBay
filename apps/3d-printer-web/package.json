@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "generate:api": "npx --yes --package=typescript@5 --package=openapi-typescript@7 -- openapi-typescript src/api/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
