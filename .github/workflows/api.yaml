@@ -23,7 +23,13 @@ jobs:
         with:
           global-json-file: apps/3d-printer-api/global.json
       - run: dotnet build Fancy3DBay.slnx -warnaserror
-      - run: dotnet test --solution Fancy3DBay.slnx --no-build
+      - run: dotnet test --solution Fancy3DBay.slnx --no-build --coverage --coverage-output-format cobertura
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet tool restore
+          dotnet reportgenerator "-reports:TestResults/*.cobertura.xml" -targetdir:coverage "-assemblyfilters:+Fancy3DBay.*;-*Tests" -reporttypes:MarkdownSummaryGithub
+          cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
 
   image:
     needs: test
@@ -49,9 +55,20 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: apps/3d-printer-api
-          push: ${{ github.event_name == 'push' }}
+          load: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+      - name: Push
+        if: github.event_name == 'push'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: docker push --all-tags "${TAGS%%:*}"
       - id: meta-migrations
         uses: docker/metadata-action@v5
         with:
@@ -63,6 +80,17 @@ jobs:
         with:
           context: apps/3d-printer-api
           target: migrations
-          push: ${{ github.event_name == 'push' }}
+          load: true
           tags: ${{ steps.meta-migrations.outputs.tags }}
           labels: ${{ steps.meta-migrations.outputs.labels }}
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ fromJSON(steps.meta-migrations.outputs.json).tags[0] }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+      - name: Push migrations
+        if: github.event_name == 'push'
+        env:
+          TAGS: ${{ steps.meta-migrations.outputs.tags }}
+        run: docker push --all-tags "${TAGS%%:*}"
