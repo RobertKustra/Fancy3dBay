@@ -345,7 +345,7 @@ All images run as a non-root user. The workflows in `.github/workflows` build an
 ### Quality and security checks
 
 - **Coverage:** the API job prints a merged line and branch coverage summary (ReportGenerator, from the Cobertura files of the test projects) in the job summary; the web job prints the Vitest V8 summary. There is no minimum yet; set one after a few runs.
-- **Static analysis:** the .NET build runs the recommended Roslyn analyzers (`AnalysisLevel`, settings in `apps/3d-printer-api/.editorconfig`) with warnings as errors; the web job runs `oxlint`.
+- **Static analysis:** the .NET build runs the recommended Roslyn analyzers (`AnalysisLevel`, settings in `apps/3d-printer-api/.editorconfig`) with warnings as errors; the web job runs `oxlint`. CodeQL (`codeql.yaml`) scans C#, TypeScript and the workflows on pull requests, on pushes and weekly; results appear under Security, Code scanning.
 - **Vulnerable dependencies:** in CI a NuGet Audit advisory fails the build (locally it stays a warning), and `npm audit --audit-level=high` fails the web job. Dependabot opens weekly update PRs for NuGet, npm, Docker and GitHub Actions; NuGet major versions are upgraded by hand.
 - **Images:** Trivy scans every image for fixable HIGH and CRITICAL findings before it is pushed. The scan only reports for now, because the current base images have open findings; add `exit-code: 1` to the Trivy steps once they are clean.
 
