@@ -9,9 +9,11 @@ RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
 
-# The base image lags behind Alpine security fixes.
+# The base image lags behind Alpine security fixes and pins nginx (and its unused modules) to one version.
 USER root
-RUN apk upgrade --no-cache
+RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+    && apk add --no-cache nginx \
+    && apk upgrade --no-cache
 USER nginx
 
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf

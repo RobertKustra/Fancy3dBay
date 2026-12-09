@@ -50,4 +50,4 @@ keycloak-dev:
 		-e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
 		-e OPERATOR_PASSWORD=operator \
 		-v "$(CURDIR)/identity:/opt/keycloak/data/import:ro" \
-		quay.io/keycloak/keycloak:26.4 start-dev --import-realm
+		quay.io/keycloak/keycloak:26.8 start-dev --import-realm

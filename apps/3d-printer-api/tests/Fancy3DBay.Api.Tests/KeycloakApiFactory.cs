@@ -18,7 +18,7 @@ public sealed class KeycloakApiFactory : ApiFactory
     public const string ClientWithoutAudience = "fancy3dbay-noaud";
 
 #pragma warning disable CS0618 // The replacement overloads need path types that Testcontainers does not expose for this use.
-    private readonly KeycloakContainer _keycloak = new KeycloakBuilder("quay.io/keycloak/keycloak:26.4")
+    private readonly KeycloakContainer _keycloak = new KeycloakBuilder("quay.io/keycloak/keycloak:26.8")
         .WithEnvironment("OPERATOR_PASSWORD", Password)
         .WithResourceMapping(WriteTestRealm(), "/opt/keycloak/data/import/")
         .WithCommand("--import-realm")

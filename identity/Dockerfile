@@ -1,6 +1,6 @@
 # Optimized Keycloak with the Fancy3DBay realm baked in. Environment specifics (database, host name,
 # web URL, admin account) arrive as environment variables at run time.
-ARG KEYCLOAK_VERSION=26.4
+ARG KEYCLOAK_VERSION=26.8
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder
 # Build-time options must match the run-time ones for `start --optimized`.

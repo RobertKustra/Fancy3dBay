@@ -1,0 +1,2 @@
+# Guava in Keycloak 26.8 has no jre fix yet; revisit when a newer Keycloak patch is out.
+CVE-2026-102554 exp:2027-01-09
