@@ -1,7 +1,0 @@
-{"version":10,"type":"context-options","origin":"library","browserName":"chromium","playwrightVersion":"1.65.2","options":{"baseURL":"https://fancy3dbay-qa.dev.local","viewport":{"width":1280,"height":720},"isMobile":false},"platform":"linux","wallTime":1796845861745,"monotonicTime":804.42,"sdkLanguage":"javascript","testIdAttributeName":"data-testid","title":"print-flow.spec.ts:12 › a customer sends a model and the operator prints it"}
-{"type":"before","callId":"oyas@44","startTime":808.916,"class":"BrowserContext","method":"newPage","params":{}}
-{"type":"event","time":835.631,"class":"BrowserContext","method":"page","params":{"pageId":"page@532ae3c258155188609be2d1478cfc17"}}
-{"type":"after","callId":"oyas@44","endTime":835.726,"result":{"page":"<Page>"}}
-{"type":"screencast-frame","pageId":"page@532ae3c258155188609be2d1478cfc17","file":"screencast/page@532ae3c258155188609be2d1478cfc17-1796845861803.jpeg","width":1280,"height":720,"timestamp":862.679,"frameSwapWallTime":1796845861805.713}
-{"type":"before","callId":"oyas@57","startTime":872.894,"class":"Frame","method":"goto","params":{"url":"/","waitUntil":"commit"}}
-{"type":"frame-snapshot","snapshot":{"callId":"oyas@57","phase":"before","pageId":"page@532ae3c258155188609be2d1478cfc17","frameId":"frame@a391c95fcea9e1784a1bab319fec2bc2","frameUrl":"about:blank","html":["HTML",{},["HEAD",{},["BASE",{"href":"about:blank"}]],["BODY"]],"viewport":{"width":1280,"height":720},"timestamp":874.62,"wallTime":1796845861815,"collectionTime":0.5,"resourceOverrides":[],"isMainFrame":true}}

@@ -1,5 +1,0 @@
-{"version":10,"type":"context-options","origin":"library","browserName":"chromium","playwrightVersion":"1.65.2","options":{"baseURL":"https://fancy3dbay-qa.dev.local","viewport":{"width":1280,"height":720},"isMobile":false},"platform":"linux","wallTime":1796845861782,"monotonicTime":841.215,"sdkLanguage":"javascript","testIdAttributeName":"data-testid","title":"print-flow.spec.ts:12 › a customer sends a model and the operator prints it"}
-{"type":"before","callId":"oyas@54","startTime":845.554,"class":"BrowserContext","method":"newPage","params":{}}
-{"type":"event","time":870.746,"class":"BrowserContext","method":"page","params":{"pageId":"page@d5afb36f88519a55938a12f2cd3f6872"}}
-{"type":"after","callId":"oyas@54","endTime":870.786,"result":{"page":"<Page>"}}
-{"type":"screencast-frame","pageId":"page@d5afb36f88519a55938a12f2cd3f6872","file":"screencast/page@d5afb36f88519a55938a12f2cd3f6872-1796845861825.jpeg","width":1280,"height":720,"timestamp":884.344,"frameSwapWallTime":1796845861822.3792}
