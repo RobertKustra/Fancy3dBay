@@ -327,7 +327,8 @@ The `migrations` image target packages them as a self-contained EF Core bundle. 
 
 ```bash
 docker run --rm \
-  -e "ConnectionStrings__DefaultConnection=Host=...;Database=...;Username=...;Password=..." \
+  -e "ConnectionStrings__DefaultConnection=Host=...;Database=...;Username=..." \
+  -e "PGPASSWORD=..." \
   fancy3dbay-api-migrations:dev
 ```
 
