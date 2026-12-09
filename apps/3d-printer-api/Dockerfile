@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY global.json Directory.Build.props dotnet-tools.json Fancy3DBay.slnx ./
+COPY global.json Directory.Build.props .editorconfig dotnet-tools.json Fancy3DBay.slnx ./
 COPY src/Fancy3DBay.Domain/Fancy3DBay.Domain.csproj src/Fancy3DBay.Domain/
 COPY src/Fancy3DBay.Application/Fancy3DBay.Application.csproj src/Fancy3DBay.Application/
 COPY src/Fancy3DBay.Infrastructure/Fancy3DBay.Infrastructure.csproj src/Fancy3DBay.Infrastructure/
