@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -46,6 +47,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             Directory.Delete(_storageRoot, recursive: true);
         }
+
+        GC.SuppressFinalize(this);
     }
 
     public HttpClient CreateClientFor(string subject, bool isOperator = false)
@@ -64,7 +67,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
         builder.UseSetting("Storage:RootPath", _storageRoot);
-        builder.UseSetting("Upload:MaxSizeBytes", MaxModelBytes.ToString());
+        builder.UseSetting("Upload:MaxSizeBytes", MaxModelBytes.ToString(CultureInfo.InvariantCulture));
 
         ConfigureAuthentication(builder);
     }
